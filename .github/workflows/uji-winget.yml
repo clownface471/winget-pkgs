@@ -1,0 +1,36 @@
+name: uji-winget
+on:
+  workflow_dispatch:
+    inputs:
+      branches:
+        description: JSON array of manifest branches to test
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: windows-2025
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        branch: ${{ fromJSON(inputs.branches) }}
+    steps:
+      - name: Test
+        shell: pwsh
+        env:
+          BRANCH: ${{ matrix.branch }}
+          SHA: ${{ github.sha }}
+          REPO: ${{ github.repository }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Invoke-WebRequest "https://raw.githubusercontent.com/$env:REPO/$env:SHA/uji/test.ps1" -OutFile "$env:RUNNER_TEMP\test.ps1"
+          & "$env:RUNNER_TEMP\test.ps1"
+      - name: Keep report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.branch }}
+          path: ${{ runner.temp }}/out
+          retention-days: 7
