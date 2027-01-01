@@ -1,10 +1,7 @@
 name: uji-winget
-# Runs only when this file is pushed to the test branch.
-# run: 5
+# Push trigger removed after testing; this cannot start by itself.
 on:
-  push:
-    branches: [uji-winget]
-    paths: ['.github/workflows/uji-winget.yml']
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
