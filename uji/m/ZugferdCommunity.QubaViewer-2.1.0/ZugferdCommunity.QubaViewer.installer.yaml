@@ -5,7 +5,7 @@ PackageVersion: 2.1.0
 InstallerLocale: en-US
 InstallerType: wix
 Scope: machine
-UpgradeBehavior: install
+UpgradeBehavior: uninstallPrevious
 ProductCode: '{C20EABB0-8FE2-350C-9947-66BE77E2BA55}'
 ReleaseDate: 2026-12-12
 AppsAndFeaturesEntries:
