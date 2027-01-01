@@ -13,12 +13,10 @@ function Arp {
 }
 function Links { Get-ChildItem "$env:APPDATA\Microsoft\Windows\Start Menu", "$env:ProgramData\Microsoft\Windows\Start Menu", "$env:USERPROFILE\Desktop", "$env:PUBLIC\Desktop" -Recurse -Filter *.lnk -EA SilentlyContinue | ForEach-Object FullName }
 try {
-  # Manifest files come from the branch's tip commit.
-  $c = Invoke-RestMethod "https://api.github.com/repos/$env:REPO/compare/microsoft:master...$env:BRANCH"
-  $r.commit = $c.commits[-1].sha
-  foreach ($f in $c.files) {
-    if ($f.filename -notlike 'manifests/*') { throw "non-manifest file in branch: $($f.filename)" }
-    Invoke-WebRequest "https://raw.githubusercontent.com/$env:REPO/$($r.commit)/$($f.filename)" -OutFile "$man\$(Split-Path $f.filename -Leaf)"
+  # Copies of the branch's manifest files; compared by blob hash after the run.
+  $id = $env:BRANCH -replace '-\d[^-]*$'
+  foreach ($f in "$id.yaml", "$id.installer.yaml", "$id.locale.en-US.yaml") {
+    Invoke-WebRequest "https://raw.githubusercontent.com/$env:REPO/$env:SHA/uji/m/$env:BRANCH/$f" -OutFile "$man\$f"
   }
   Get-ChildItem $man | ForEach-Object Name
   $inst = Get-Content (Get-Item "$man\*.installer.yaml") -Raw
@@ -87,6 +85,15 @@ try {
   for ($i = 0; $i -lt 12 -and ($left = @(Arp | Where-Object { $_.ProductCode -in $new.ProductCode })); $i++) { Start-Sleep 5 }
   $r.leftInList = @($left | ForEach-Object DisplayName)
   $r.exeGone = -not (Test-Path $app)
+
+  # Updates only: install the published version, then this manifest on top of it.
+  if ($env:OLD) {
+    winget install --id $id --version $env:OLD --exact --source winget --silent --accept-package-agreements --accept-source-agreements --disable-interactivity 2>&1 | Out-File "$out\old.txt"
+    $u = [ordered]@{ old = $env:OLD; oldExit = $LASTEXITCODE; before = @(Arp | Where-Object { $_.ProductCode -notin $a0.ProductCode }) }
+    Get-Process | Where-Object { $_.Path -and $_.Path -match 'pomotroid|quba|authpass' } | Stop-Process -Force
+    winget upgrade --manifest $man --silent --accept-package-agreements --accept-source-agreements --disable-interactivity 2>&1 | Out-File "$out\upgrade.txt"
+    $u.exit = $LASTEXITCODE; $u.after = @(Arp | Where-Object { $_.ProductCode -notin $a0.ProductCode }); $r.upgrade = $u
+  }
 } catch { $r.error = "$_" }
 Save
 if ($r.error -or $r.install.exit -or -not $r.openOk -or $r.leftInList) { exit 1 }

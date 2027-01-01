@@ -1,5 +1,6 @@
 name: uji-winget
 # Runs only when this file is pushed to the test branch.
+# run: 2
 on:
   push:
     branches: [uji-winget]
