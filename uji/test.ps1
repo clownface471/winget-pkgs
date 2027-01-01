@@ -28,6 +28,17 @@ function Wg($name, $limit, $argv) {
   Get-Process | Where-Object MainWindowTitle | Select-Object Name, Id, MainWindowTitle | Format-Table -Auto | Out-File "$out\$name-hang.txt" -Append
   $p.Kill($true); return 'timeout'
 }
+# Runs the already hashed and scanned installer directly with its silent switch.
+function Direct {
+  $type = [regex]::Match($inst, '(?m)^InstallerType: (\w+)').Groups[1].Value
+  $p = switch ($type) {
+    'nullsoft' { Start-Process $exe '/S' -PassThru }
+    'inno' { Start-Process $exe '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP-' -PassThru }
+    'wix' { Start-Process msiexec "/i `"$exe`" /qn /norestart" -PassThru }
+  }
+  $null = $p.Handle
+  if ($p.WaitForExit(300000)) { $p.ExitCode } else { Shot direct-hang; $p.Kill($true); 'timeout' }
+}
 function Links { Get-ChildItem "$env:APPDATA\Microsoft\Windows\Start Menu", "$env:ProgramData\Microsoft\Windows\Start Menu", "$env:USERPROFILE\Desktop", "$env:PUBLIC\Desktop" -Recurse -Filter *.lnk -EA SilentlyContinue | ForEach-Object FullName }
 try {
   # Copies of the branch's manifest files; compared by blob hash after the run.
@@ -67,9 +78,10 @@ try {
 
   $a0 = Arp; $l0 = Links
   $sw = [Diagnostics.Stopwatch]::StartNew()
-  $x = Wg install 240 "install --manifest $man --accept-package-agreements --accept-source-agreements --disable-interactivity"
+  $x = Wg install 90 "install --manifest $man --accept-package-agreements --accept-source-agreements --disable-interactivity"
   $r.install = @{ exit = $x; seconds = [int]$sw.Elapsed.TotalSeconds }
   Get-Content "$out\install.txt" | Where-Object { $_ -match '[a-z]{3}' } | Out-Host
+  if ($x -eq 'timeout') { Stop-Process -Name CHXSmartScreen -Force -EA SilentlyContinue; $r.directInstall = Direct }
   $new = @(Arp | Where-Object { $_.ProductCode -notin $a0.ProductCode }); $r.arp = $new
   $nl = @(Links | Where-Object { $_ -notin $l0 }); $sh = New-Object -ComObject WScript.Shell
   $r.links = @($nl | ForEach-Object { @{ link = $_; target = $sh.CreateShortcut($_).TargetPath } })
@@ -104,7 +116,7 @@ try {
     $r.uninstall.uninstallString = $k.UninstallString; $r.uninstall.quietUninstallString = $k.QuietUninstallString
     # Second attempt with the uninstaller's own silent switch.
     Get-Process | Where-Object { $_.Path -match 'Un_|uninstall' } | Stop-Process -Force
-    $un = $k.UninstallString.Trim('"'); if ($un -like '*.exe') { Start-Process $un '/S' -Wait }
+    $un = $k.UninstallString.Trim('"'); if ($un -like '*.exe') { Start-Process $un $(if ($un -match 'unins\d+') { '/VERYSILENT' } else { '/S' }) -Wait }
     for ($i = 0; $i -lt 6 -and (Left); $i++) { Start-Sleep 5 }
     $r.uninstall.goneAfterSilentSwitch = -not (Left)
   }
@@ -117,7 +129,9 @@ try {
     $x = Wg old 240 "install --id $id --version $env:OLD --exact --source winget --silent --accept-package-agreements --accept-source-agreements --disable-interactivity"
     $u = [ordered]@{ old = $env:OLD; oldExit = $x; before = @(Arp | Where-Object { $_.ProductCode -notin $a0.ProductCode }) }
     Get-Process | Where-Object { $_.Path -and $_.Path -match 'pomotroid|quba|authpass' } | Stop-Process -Force
-    $u.exit = Wg upgrade 240 "upgrade --manifest $man --silent --accept-package-agreements --accept-source-agreements --disable-interactivity"; $u.after = @(Arp | Where-Object { $_.ProductCode -notin $a0.ProductCode }); $r.upgrade = $u
+    $u.exit = Wg upgrade 120 "upgrade --manifest $man --silent --accept-package-agreements --accept-source-agreements --disable-interactivity"
+    if ($u.exit -eq 'timeout') { Stop-Process -Name CHXSmartScreen -Force -EA SilentlyContinue; $u.direct = Direct }
+    $u.after = @(Arp | Where-Object { $_.ProductCode -notin $a0.ProductCode }); $r.upgrade = $u
   }
 } catch { $r.error = "$_" }
 Save

@@ -6,12 +6,11 @@ InstallerLocale: en-US
 Platform:
 - Windows.Desktop
 InstallerType: nullsoft
-Scope: machine
 InstallModes:
 - interactive
 - silent
 - silentWithProgress
-UpgradeBehavior: install
+UpgradeBehavior: uninstallPrevious
 ProductCode: Pomotroid
 ReleaseDate: 2026-05-11
 AppsAndFeaturesEntries:
