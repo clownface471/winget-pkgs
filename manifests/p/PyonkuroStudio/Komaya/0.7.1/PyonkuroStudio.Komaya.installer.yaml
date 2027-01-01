@@ -1,0 +1,18 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.28.0.schema.json
+
+PackageIdentifier: PyonkuroStudio.Komaya
+PackageVersion: 0.7.1
+Platform:
+- Windows.Desktop
+MinimumOSVersion: 10.0.0.0
+InstallerType: inno
+Scope: user
+UpgradeBehavior: install
+ProductCode: '{4AB267BF-52F3-454A-B4EA-773CF2B33EEC}_is1'
+ReleaseDate: 2026-12-13
+Installers:
+- Architecture: x64
+  InstallerUrl: https://github.com/clownface471/komaya-releases/releases/download/v0.7.1/Setup-Komaya-0.7.1.exe
+  InstallerSha256: B4809B2B7DF23BF0D92E370C806E89FAC7B2CB6CACBFE58B2D1B40A3662DBDAD
+ManifestType: installer
+ManifestVersion: 1.28.0
