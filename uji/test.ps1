@@ -11,6 +11,23 @@ function Arp {
         [pscustomobject]@{ hive = $k; ProductCode = $_.PSChildName; DisplayName = $p.DisplayName; Publisher = $p.Publisher; DisplayVersion = $p.DisplayVersion; InstallLocation = $p.InstallLocation; DisplayIcon = $p.DisplayIcon }
       } } }
 }
+function Shot($name) {
+  try {
+    Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+    $b = [Windows.Forms.SystemInformation]::VirtualScreen; $bmp = [Drawing.Bitmap]::new($b.Width, $b.Height)
+    [Drawing.Graphics]::FromImage($bmp).CopyFromScreen($b.Location, [Drawing.Point]::Empty, $b.Size); $bmp.Save("$out\$name.png")
+  } catch { Write-Host "no screenshot: $_" }
+}
+# Runs winget with a time limit; on a hang it keeps a screenshot and the process list.
+function Wg($name, $limit, $argv) {
+  $p = Start-Process winget -ArgumentList $argv -PassThru -NoNewWindow -RedirectStandardOutput "$out\$name.txt" -RedirectStandardError "$out\$name.err.txt"
+  $null = $p.Handle
+  if ($p.WaitForExit($limit * 1000)) { return $p.ExitCode }
+  Shot "$name-hang"
+  Get-CimInstance Win32_Process | Select-Object ProcessId, ParentProcessId, Name, CreationDate, CommandLine | Sort-Object CreationDate | Select-Object -Last 25 | Format-List | Out-File "$out\$name-hang.txt"
+  Get-Process | Where-Object MainWindowTitle | Select-Object Name, Id, MainWindowTitle | Format-Table -Auto | Out-File "$out\$name-hang.txt" -Append
+  $p.Kill($true); return 'timeout'
+}
 function Links { Get-ChildItem "$env:APPDATA\Microsoft\Windows\Start Menu", "$env:ProgramData\Microsoft\Windows\Start Menu", "$env:USERPROFILE\Desktop", "$env:PUBLIC\Desktop" -Recurse -Filter *.lnk -EA SilentlyContinue | ForEach-Object FullName }
 try {
   # Copies of the branch's manifest files; compared by blob hash after the run.
@@ -50,8 +67,8 @@ try {
 
   $a0 = Arp; $l0 = Links
   $sw = [Diagnostics.Stopwatch]::StartNew()
-  winget install --manifest $man --accept-package-agreements --accept-source-agreements --disable-interactivity 2>&1 | Out-File "$out\install.txt"
-  $r.install = @{ exit = $LASTEXITCODE; seconds = [int]$sw.Elapsed.TotalSeconds }
+  $x = Wg install 240 "install --manifest $man --accept-package-agreements --accept-source-agreements --disable-interactivity"
+  $r.install = @{ exit = $x; seconds = [int]$sw.Elapsed.TotalSeconds }
   Get-Content "$out\install.txt" | Where-Object { $_ -match '[a-z]{3}' } | Out-Host
   $new = @(Arp | Where-Object { $_.ProductCode -notin $a0.ProductCode }); $r.arp = $new
   $nl = @(Links | Where-Object { $_ -notin $l0 }); $sh = New-Object -ComObject WScript.Shell
@@ -72,28 +89,36 @@ try {
   $alive = @(Get-Process | Where-Object { $_.Path -and $_.Path.StartsWith($dir, 'OrdinalIgnoreCase') })
   $r.open = @{ startedStillRunning = -not $p.HasExited; exitCode = $(if ($p.HasExited) { $p.ExitCode }); processes = @($alive | ForEach-Object { "$($_.Name) title='$($_.MainWindowTitle)' responding=$($_.Responding)" }) }
   $r.openOk = $alive.Count -gt 0
-  try {
-    Add-Type -AssemblyName System.Windows.Forms, System.Drawing
-    $b = [Windows.Forms.SystemInformation]::VirtualScreen; $bmp = [Drawing.Bitmap]::new($b.Width, $b.Height)
-    [Drawing.Graphics]::FromImage($bmp).CopyFromScreen($b.Location, [Drawing.Point]::Empty, $b.Size); $bmp.Save("$out\open.png")
-  } catch { $r.screenshot = "$_" }
+  Shot open
   $r.crashes = @(Get-WinEvent -FilterHashtable @{ LogName = 'Application'; ProviderName = 'Application Error'; StartTime = (Get-Date).AddMinutes(-3) } -EA SilentlyContinue | ForEach-Object { ($_.Message -split "`n")[0] })
   $alive | Stop-Process -Force -EA SilentlyContinue; Start-Sleep 3
 
-  winget uninstall --manifest $man --silent --accept-source-agreements --disable-interactivity 2>&1 | Out-File "$out\uninstall.txt"
-  $r.uninstall = @{ exit = $LASTEXITCODE }
-  for ($i = 0; $i -lt 12 -and ($left = @(Arp | Where-Object { $_.ProductCode -in $new.ProductCode })); $i++) { Start-Sleep 5 }
+  $r.uninstall = @{ exit = Wg uninstall 120 "uninstall --manifest $man --silent --accept-source-agreements --disable-interactivity" }
+  function Left { @(Arp | Where-Object { $_.ProductCode -in $new.ProductCode }) }
+  for ($i = 0; $i -lt 6 -and (Left); $i++) { Start-Sleep 5 }
+  if (Left) {
+    Shot uninstall-left
+    $r.uninstall.stillListedAfter30s = $true
+    $r.uninstall.windows = @(Get-Process | Where-Object MainWindowTitle | ForEach-Object { "$($_.Name): $($_.MainWindowTitle)" })
+    $k = Get-ItemProperty "$($new[0].hive)\Microsoft\Windows\CurrentVersion\Uninstall\$($new[0].ProductCode)"
+    $r.uninstall.uninstallString = $k.UninstallString; $r.uninstall.quietUninstallString = $k.QuietUninstallString
+    # Second attempt with the uninstaller's own silent switch.
+    Get-Process | Where-Object { $_.Path -match 'Un_|uninstall' } | Stop-Process -Force
+    $un = $k.UninstallString.Trim('"'); if ($un -like '*.exe') { Start-Process $un '/S' -Wait }
+    for ($i = 0; $i -lt 6 -and (Left); $i++) { Start-Sleep 5 }
+    $r.uninstall.goneAfterSilentSwitch = -not (Left)
+  }
+  $left = Left
   $r.leftInList = @($left | ForEach-Object DisplayName)
   $r.exeGone = -not (Test-Path $app)
 
   # Updates only: install the published version, then this manifest on top of it.
   if ($env:OLD) {
-    winget install --id $id --version $env:OLD --exact --source winget --silent --accept-package-agreements --accept-source-agreements --disable-interactivity 2>&1 | Out-File "$out\old.txt"
-    $u = [ordered]@{ old = $env:OLD; oldExit = $LASTEXITCODE; before = @(Arp | Where-Object { $_.ProductCode -notin $a0.ProductCode }) }
+    $x = Wg old 240 "install --id $id --version $env:OLD --exact --source winget --silent --accept-package-agreements --accept-source-agreements --disable-interactivity"
+    $u = [ordered]@{ old = $env:OLD; oldExit = $x; before = @(Arp | Where-Object { $_.ProductCode -notin $a0.ProductCode }) }
     Get-Process | Where-Object { $_.Path -and $_.Path -match 'pomotroid|quba|authpass' } | Stop-Process -Force
-    winget upgrade --manifest $man --silent --accept-package-agreements --accept-source-agreements --disable-interactivity 2>&1 | Out-File "$out\upgrade.txt"
-    $u.exit = $LASTEXITCODE; $u.after = @(Arp | Where-Object { $_.ProductCode -notin $a0.ProductCode }); $r.upgrade = $u
+    $u.exit = Wg upgrade 240 "upgrade --manifest $man --silent --accept-package-agreements --accept-source-agreements --disable-interactivity"; $u.after = @(Arp | Where-Object { $_.ProductCode -notin $a0.ProductCode }); $r.upgrade = $u
   }
 } catch { $r.error = "$_" }
 Save
-if ($r.error -or $r.install.exit -or -not $r.openOk -or $r.leftInList) { exit 1 }
+if ($r.error -or $r.install.exit -or -not $r.openOk -or $r.leftInList -or $r.uninstall.stillListedAfter30s) { exit 1 }

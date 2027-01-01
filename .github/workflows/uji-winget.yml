@@ -1,6 +1,6 @@
 name: uji-winget
 # Runs only when this file is pushed to the test branch.
-# run: 2
+# run: 3
 on:
   push:
     branches: [uji-winget]
@@ -10,7 +10,7 @@ permissions:
 jobs:
   test:
     runs-on: windows-2025
-    timeout-minutes: 25
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
@@ -18,8 +18,6 @@ jobs:
           - branch: MufuyuMoku.Onsa-1.14.0
           - branch: MufuyuMoku.Ottermi-0.9.1
           - branch: PyonkuroStudio.Komaya-0.7.1
-          - branch: Authpass.Authpass-1.9.14_2385
-            old: 1.9.11_2007
           - branch: ZugferdCommunity.QubaViewer-2.1.0
             old: 1.5.1
           - branch: splode.pomotroid-1.7.1
