@@ -1,0 +1,25 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: MufuyuMoku.Ottermi
+PackageVersion: 0.9.1
+PackageLocale: en-US
+Publisher: MufuyuMoku
+PublisherUrl: https://github.com/clownface471
+PublisherSupportUrl: https://github.com/clownface471/ottermi-releases/issues
+PackageName: Ottermi
+PackageUrl: https://myu-porto.mufuyumoku.workers.dev/ottermi/
+License: Proprietary
+ShortDescription: Free tool that compresses, converts, and downloads files on your own computer.
+Description: Ottermi compresses photos and videos, converts photo, audio, video, and document formats, extracts text from images, downloads from supported links, and moves files to and from a phone on the same Wi-Fi network. Files are processed locally. The interface is in Indonesian only. Tools such as FFmpeg are downloaded on first use after asking.
+Moniker: ottermi
+Tags:
+- audio
+- compress
+- converter
+- downloader
+- image
+- ocr
+- video
+ReleaseNotesUrl: https://github.com/clownface471/ottermi-releases/releases/tag/v0.9.1
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

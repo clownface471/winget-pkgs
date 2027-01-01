@@ -1,11 +1,9 @@
 name: uji-winget
+# Runs only when this file is pushed to the test branch.
 on:
-  workflow_dispatch:
-    inputs:
-      branches:
-        description: JSON array of manifest branches to test
-        required: true
-        type: string
+  push:
+    branches: [uji-winget]
+    paths: ['.github/workflows/uji-winget.yml']
 permissions:
   contents: read
 jobs:
@@ -15,12 +13,22 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        branch: ${{ fromJSON(inputs.branches) }}
+        include:
+          - branch: MufuyuMoku.Onsa-1.14.0
+          - branch: MufuyuMoku.Ottermi-0.9.1
+          - branch: PyonkuroStudio.Komaya-0.7.1
+          - branch: Authpass.Authpass-1.9.14_2385
+            old: 1.9.11_2007
+          - branch: ZugferdCommunity.QubaViewer-2.1.0
+            old: 1.5.1
+          - branch: splode.pomotroid-1.7.1
+            old: 0.13.0
     steps:
       - name: Test
         shell: pwsh
         env:
           BRANCH: ${{ matrix.branch }}
+          OLD: ${{ matrix.old }}
           SHA: ${{ github.sha }}
           REPO: ${{ github.repository }}
         run: |

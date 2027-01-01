@@ -1,0 +1,26 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: PyonkuroStudio.Komaya
+PackageVersion: 0.7.1
+PackageLocale: en-US
+Publisher: Pyonkuro Studio
+PublisherUrl: https://github.com/clownface471
+PublisherSupportUrl: https://github.com/clownface471/komaya-releases/issues
+PackageName: Komaya
+PackageUrl: https://myu-porto.mufuyumoku.workers.dev/komaya/
+License: Proprietary
+LicenseUrl: https://github.com/clownface471/komaya-releases/blob/main/EULA.md
+Copyright: Copyright (C) 2026 Pyonkuro Studio
+ShortDescription: Comic workspace for creators, translators, and small studios.
+Description: Komaya prepares comics for release and helps translate comics, novels, and video. It places speech balloons, converts between long strips and pages, exports with platform presets, detects and typesets text, and tracks commissions. Projects stay on your computer. The interface is available in Indonesian and English.
+Moniker: komaya
+Tags:
+- comic
+- manga
+- ocr
+- subtitle
+- translation
+- webtoon
+ReleaseNotesUrl: https://github.com/clownface471/komaya-releases/releases/tag/v0.7.1
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
