@@ -1,0 +1,19 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.28.0.schema.json
+
+PackageIdentifier: Warrensbox.TerraformSwitcher
+PackageVersion: 1.22.0
+InstallerType: zip
+NestedInstallerType: portable
+NestedInstallerFiles:
+- RelativeFilePath: tfswitch.exe
+  PortableCommandAlias: tfswitch
+ReleaseDate: 2026-12-19
+Installers:
+- Architecture: x86
+  InstallerUrl: https://github.com/warrensbox/terraform-switcher/releases/download/v1.22.0/terraform-switcher_v1.22.0_windows_386.zip
+  InstallerSha256: A4510028890649BA5CBE84060448CB635F3E74A8E3D5A44056E451B13F00701D
+- Architecture: x64
+  InstallerUrl: https://github.com/warrensbox/terraform-switcher/releases/download/v1.22.0/terraform-switcher_v1.22.0_windows_amd64.zip
+  InstallerSha256: 37D14AB758F765E13DB25D319564D4C7BF9FAB026638DC4450B63965175E1F62
+ManifestType: installer
+ManifestVersion: 1.28.0

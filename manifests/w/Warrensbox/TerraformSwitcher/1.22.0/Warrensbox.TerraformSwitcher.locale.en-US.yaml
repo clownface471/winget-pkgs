@@ -1,0 +1,32 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Warrensbox.TerraformSwitcher
+PackageVersion: 1.22.0
+PackageLocale: en-US
+Publisher: WarrensBox
+PublisherUrl: https://warrensbox.com/
+PublisherSupportUrl: https://github.com/warrensbox/terraform-switcher/issues
+Author: WarrensBox
+PackageName: Terraform Switcher
+PackageUrl: https://tfswitch.warrensbox.com/
+License: MIT
+LicenseUrl: https://github.com/warrensbox/terraform-switcher/blob/master/LICENSE
+Copyright: Copyright (c) 2018 warrensbox
+CopyrightUrl: https://github.com/warrensbox/terraform-switcher/blob/master/LICENSE
+ShortDescription: A command line tool to switch between different versions of terraform
+Moniker: tfswitch
+Tags:
+- opentofu
+- terraform
+- terraform-switcher
+- terragrunt
+- tfswitch
+ReleaseNotes: |-
+  Bug fixes
+  - fix(terragrunt): Ignore non-version settings in Terragrunt config (#866)
+  - fix(recent): do not panic when the RECENT file lists a version twice (#869)
+  Others
+  - Allow setting mirror URLs via TOML and env vars (#873)
+ReleaseNotesUrl: https://github.com/warrensbox/terraform-switcher/releases/tag/v1.22.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
