@@ -1,0 +1,43 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Luau.Luau
+PackageVersion: 0.751
+PackageLocale: en-US
+Publisher: Luau
+PublisherUrl: https://luau.org/
+PublisherSupportUrl: https://github.com/luau-lang/luau/issues
+Author: Roblox Corporation
+PackageName: Luau
+PackageUrl: https://luau.org/
+License: MIT
+LicenseUrl: https://github.com/luau-lang/luau/blob/master/LICENSE.txt
+Copyright: Copyright (c) 2019-2026 Roblox Corporation
+CopyrightUrl: https://github.com/luau-lang/luau/blob/master/LICENSE.txt
+ShortDescription: A fast, small, safe, gradually typed embeddable scripting language derived from Lua
+Description: Luau is a fast, small, safe, gradually typed embeddable scripting language derived from Lua. This package installs the luau REPL and script runner, the luau-analyze type checker and linter, and the luau-compile compiler.
+Moniker: luau
+Tags:
+- interpreter
+- lua
+- luau
+- programming-language
+- repl
+- scripting-language
+- type-checker
+ReleaseNotes: |-
+  Runtime
+  - Bit shifts in bit32 that overflowed now give results that match the Lua spec, and table.find no longer wraps around to negative indices with extreme start values.
+  - Optimize table.clear and lua_cleartable by clearing whole cache lines (#3196)
+  - "Too big" memory allocation errors now say what was too big and what the limit is.
+  - Fixed the debugger resuming incorrectly (and showing wrong error values) when breaking on an error inside xpcall.
+  - Fixed several native code generation bugs, including wrong results from load/store propagation, register spilling, buffer bounds-check merging, typeof, and dead store elimination.
+  Analysis
+  - Fixed an internal compiler error when a type function evaluates to itself.
+  - Faster type checking for code with disjoint unions: about 9% faster in nonstrict mode.
+  - Faster subtyping checks between identical type packs.
+ReleaseNotesUrl: https://github.com/luau-lang/luau/releases/tag/0.751
+Documentations:
+- DocumentLabel: Documentation
+  DocumentUrl: https://luau.org/getting-started
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

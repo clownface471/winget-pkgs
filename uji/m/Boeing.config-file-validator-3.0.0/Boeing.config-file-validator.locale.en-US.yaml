@@ -1,0 +1,53 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Boeing.config-file-validator
+PackageVersion: 3.0.0
+PackageLocale: en-US
+Publisher: Boeing
+PublisherUrl: https://www.boeing.com/
+PublisherSupportUrl: https://github.com/Boeing/config-file-validator/issues
+PackageName: Config File Validator
+PackageUrl: https://boeing.github.io/config-file-validator/
+License: Apache-2.0
+LicenseUrl: https://github.com/Boeing/config-file-validator/blob/HEAD/LICENSE
+ShortDescription: A cross-platform CLI tool to validate different configuration file types
+Description: cfv is a toolchain for configuration files. It catches syntax errors, schema violations, and formatting problems, and fixes what it can.
+Moniker: config-file-validator
+Tags:
+- config
+- configuration-files
+- developer-tools
+- devops
+- files
+- formatter
+- go
+- golang
+- ini
+- json
+- schema
+- syntax
+- toml
+- validator
+- xml
+- yaml
+ReleaseNotes: |-
+  Added
+  - Subcommands: cfv check, cfv format, cfv version, cfv help. Running cfv . without a subcommand dispatches to check.
+  - Formatting for JSON, JSONC, YAML, TOML, HCL, XML, INI, Properties, and ENV.
+  - Two-tier config resolution: .cfv.toml as sole authority, or auto-detection of .prettierrc, taplo.toml, .yamlfmt, and .editorconfig.
+  - --watch flag for cfv check
+  - CUE (.cue) syntax validation.
+  - --merge-sarif / --merge-sarif-dir for combining external SARIF runs into the cfv report.
+  - Schema validation for Properties via --schema-map.
+  Changed
+  - Breaking: Binary renamed from validator to cfv. Update scripts: validator . is now cfv check .
+  - Breaking: JSON, JSONC, TOML, and TOON no longer resolve schemas from $schema in documents.
+  Fixed
+  - XML DTD validation only runs when a DOCTYPE is present.
+  - Local schema paths encoded as file URLs on Windows.
+ReleaseNotesUrl: https://github.com/Boeing/config-file-validator/releases/tag/v3.0.0
+Documentations:
+- DocumentLabel: Quick Start
+  DocumentUrl: https://boeing.github.io/config-file-validator/docs/quick-start
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

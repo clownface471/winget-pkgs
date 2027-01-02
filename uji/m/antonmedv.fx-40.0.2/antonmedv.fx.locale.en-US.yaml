@@ -1,0 +1,38 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: antonmedv.fx
+PackageVersion: 40.0.2
+PackageLocale: en-US
+Publisher: Anton Medvedev
+PublisherUrl: https://github.com/antonmedv
+PublisherSupportUrl: https://github.com/antonmedv/fx/issues
+Author: Anton Medvedev
+PackageName: fx
+PackageUrl: https://fx.wtf/
+License: MIT
+LicenseUrl: https://github.com/antonmedv/fx/blob/master/LICENSE
+Copyright: Copyright (c) 2018 Anton Medvedev
+CopyrightUrl: https://github.com/antonmedv/fx/blob/master/LICENSE
+ShortDescription: Terminal JSON viewer & processor
+Description: fx is an interactive JSON viewer and processor for the terminal. It can also read YAML, TOML and XML input.
+Moniker: fx
+Tags:
+- cli
+- command-line
+- json
+- json-viewer
+- terminal
+- toml
+- tui
+- yaml
+ReleaseNotes: |-
+  Fixes
+  - A __proto__ key in JSON input is now kept as a regular field instead of being dropped, and walk and sortKeys keep it too (#449).
+  - groupBy no longer drops items whose group is __proto__ (#448).
+  - Block comments ending in **/ now close correctly (#445).
+  - zip() with no inputs returns [] instead of looping forever (#442).
+  - Errors in YAML, TOML or XML input are printed to stderr instead of stdout (#441).
+  - Arrays with holes keep their indexes in output: [1, , 3] prints as [1,null,3] (#443).
+ReleaseNotesUrl: https://github.com/antonmedv/fx/releases/tag/40.0.2
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

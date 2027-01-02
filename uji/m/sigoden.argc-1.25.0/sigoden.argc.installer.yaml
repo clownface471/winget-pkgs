@@ -1,0 +1,23 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.28.0.schema.json
+
+PackageIdentifier: sigoden.argc
+PackageVersion: 1.25.0
+InstallerLocale: en-US
+InstallerType: zip
+NestedInstallerType: portable
+NestedInstallerFiles:
+- RelativeFilePath: argc.exe
+  PortableCommandAlias: argc
+ReleaseDate: 2026-11-20
+Installers:
+- Architecture: x64
+  InstallerUrl: https://github.com/sigoden/argc/releases/download/v1.25.0/argc-v1.25.0-x86_64-pc-windows-msvc.zip
+  InstallerSha256: 1F765F9755D932B89E7D16F9766A194B4A22C001133308E2528601AE106622C1
+- Architecture: arm64
+  InstallerUrl: https://github.com/sigoden/argc/releases/download/v1.25.0/argc-v1.25.0-aarch64-pc-windows-msvc.zip
+  InstallerSha256: EE23347AD9739658FA55A2E430CEE479417C92CFD4536168929D082403BEF663
+- Architecture: x86
+  InstallerUrl: https://github.com/sigoden/argc/releases/download/v1.25.0/argc-v1.25.0-i686-pc-windows-msvc.zip
+  InstallerSha256: E312FEE24C2877DACD321CD76A2687DE5D8AFBF3D0CB79574B852C5ED91787EE
+ManifestType: installer
+ManifestVersion: 1.28.0

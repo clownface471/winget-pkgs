@@ -1,0 +1,33 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Magefile.mage
+PackageVersion: 1.17.2
+PackageLocale: en-US
+Publisher: Nate Finch
+PublisherUrl: https://magefile.org
+PublisherSupportUrl: https://github.com/magefile/mage/discussions
+Author: Nate Finch
+PackageName: Mage
+PackageUrl: https://magefile.org
+License: Apache-2.0
+LicenseUrl: https://github.com/magefile/mage/blob/master/LICENSE
+ShortDescription: Mage is a make/rake-like build tool using Go.
+Description: You write plain-old go functions, and Mage automatically uses them as Makefile-like runnable targets.
+Moniker: mage
+Tags:
+- build-tool
+- go
+- golang
+- make
+ReleaseNotes: |-
+  What's New
+  - Tab completion is now available by running mage -install <shell>, where the currently supported shells are zsh, bash, fish and powershell.
+  - Fixed a backtick bug in comments.
+  - mage -l and mage -h no longer require compiling a binary.
+  Changelog
+  - make -h no long require compiling (#552)
+  - Support Tab Completion (#551)
+  - fix bug #537 - backticks in comments break output (#544)
+ReleaseNotesUrl: https://github.com/magefile/mage/releases/tag/v1.17.2
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

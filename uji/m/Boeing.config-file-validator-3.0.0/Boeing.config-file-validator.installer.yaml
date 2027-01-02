@@ -1,0 +1,20 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.28.0.schema.json
+
+PackageIdentifier: Boeing.config-file-validator
+PackageVersion: 3.0.0
+InstallerType: zip
+NestedInstallerType: portable
+NestedInstallerFiles:
+- RelativeFilePath: cfv.exe
+  PortableCommandAlias: cfv
+UpgradeBehavior: install
+ReleaseDate: 2026-09-30
+Installers:
+- Architecture: x86
+  InstallerUrl: https://github.com/Boeing/config-file-validator/releases/download/v3.0.0/cfv-3.0.0-windows-386.zip
+  InstallerSha256: 1C1D8C8600B89526AB028AB6707183A5D9A34181354857DCD0DCD13C4CA3CD08
+- Architecture: x64
+  InstallerUrl: https://github.com/Boeing/config-file-validator/releases/download/v3.0.0/cfv-3.0.0-windows-amd64.zip
+  InstallerSha256: 283D45C22A0FCAF3AE4C4340405329A25E5256834DD1BABD8C329F1DF96271D3
+ManifestType: installer
+ManifestVersion: 1.28.0

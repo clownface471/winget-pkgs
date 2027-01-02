@@ -1,19 +1,32 @@
 name: uji-winget
-# Push trigger removed after testing; this cannot start by itself.
 on:
-  workflow_dispatch:
+  push:
+    branches: [uji-winget]
+    paths: ['.github/workflows/uji-winget.yml']
 permissions:
   contents: read
 jobs:
   test:
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 10
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { branch: Julien-cpsn.ATAC-0.24.0, os: windows-2025 }
-          - { branch: Julien-cpsn.ATAC-0.24.0, os: windows-11-arm }
+          - { branch: Magefile.mage-1.17.2, os: windows-2025, old: 1.15.0 }
+          - { branch: Magefile.mage-1.17.2, os: windows-11-arm, old: 1.15.0 }
+          - { branch: Warrensbox.TerraformSwitcher-1.22.0, os: windows-2025, old: 0.13.1308 }
+          - { branch: Warrensbox.TerraformSwitcher-1.22.0, os: windows-11-arm, old: 0.13.1308 }
+          - { branch: Vultr.CLI-3.12.0, os: windows-2025, old: 3.4.0 }
+          - { branch: Vultr.CLI-3.12.0, os: windows-11-arm, old: 3.4.0 }
+          - { branch: sigoden.argc-1.25.0, os: windows-2025, old: 1.24.0 }
+          - { branch: sigoden.argc-1.25.0, os: windows-11-arm, old: 1.24.0 }
+          - { branch: Boeing.config-file-validator-3.0.0, os: windows-2025, old: 2.3.0 }
+          - { branch: Microsoft.Z3-5.5.0, os: windows-2025, old: 5.1.0 }
+          - { branch: Microsoft.Z3-5.5.0, os: windows-11-arm, old: 5.1.0 }
+          - { branch: antonmedv.fx-40.0.2, os: windows-2025 }
+          - { branch: antonmedv.fx-40.0.2, os: windows-11-arm }
+          - { branch: Luau.Luau-0.751, os: windows-2025 }
     steps:
       - name: Test
         shell: pwsh
@@ -24,7 +37,7 @@ jobs:
           REPO: ${{ github.repository }}
         run: |
           $ErrorActionPreference = 'Stop'
-          Invoke-WebRequest "https://raw.githubusercontent.com/$env:REPO/$env:SHA/uji/test.ps1" -OutFile "$env:RUNNER_TEMP\test.ps1"
+          Invoke-WebRequest "https://raw.githubusercontent.com/$env:REPO/$env:SHA/uji/portable.ps1" -OutFile "$env:RUNNER_TEMP\test.ps1"
           & "$env:RUNNER_TEMP\test.ps1"
       - name: Keep report
         if: always()
