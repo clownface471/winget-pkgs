@@ -1,8 +1,7 @@
 name: uji-winget
+# Push trigger removed after testing; this cannot start by itself.
 on:
-  push:
-    branches: [uji-winget]
-    paths: ['.github/workflows/uji-winget.yml']
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
