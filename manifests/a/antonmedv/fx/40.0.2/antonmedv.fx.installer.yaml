@@ -1,0 +1,18 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.28.0.schema.json
+
+PackageIdentifier: antonmedv.fx
+PackageVersion: 40.0.2
+InstallerType: portable
+UpgradeBehavior: install
+Commands:
+- fx
+ReleaseDate: 2026-11-20
+Installers:
+- Architecture: x64
+  InstallerUrl: https://github.com/antonmedv/fx/releases/download/40.0.2/fx_windows_amd64.exe
+  InstallerSha256: 9BD2715D51CBBB478720F060A04FC0501CA5A66E24782652FF423AA86735FE06
+- Architecture: arm64
+  InstallerUrl: https://github.com/antonmedv/fx/releases/download/40.0.2/fx_windows_arm64.exe
+  InstallerSha256: 43F0B5D98FE78843734D483C0F604953A22616E021530540A4CA2925BE933C40
+ManifestType: installer
+ManifestVersion: 1.28.0
