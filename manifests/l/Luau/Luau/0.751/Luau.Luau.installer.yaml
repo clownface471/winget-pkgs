@@ -1,0 +1,24 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.28.0.schema.json
+
+PackageIdentifier: Luau.Luau
+PackageVersion: 0.751
+InstallerType: zip
+NestedInstallerType: portable
+NestedInstallerFiles:
+- RelativeFilePath: luau.exe
+  PortableCommandAlias: luau
+- RelativeFilePath: luau-analyze.exe
+  PortableCommandAlias: luau-analyze
+- RelativeFilePath: luau-compile.exe
+  PortableCommandAlias: luau-compile
+UpgradeBehavior: install
+Dependencies:
+  PackageDependencies:
+  - PackageIdentifier: Microsoft.VCRedist.2015+.x64
+ReleaseDate: 2026-12-18
+Installers:
+- Architecture: x64
+  InstallerUrl: https://github.com/luau-lang/luau/releases/download/0.751/luau-windows.zip
+  InstallerSha256: 07381C4C45006CBF4E26082729163AD89A7DEA41430430C5DBB1322AB99E1752
+ManifestType: installer
+ManifestVersion: 1.28.0
