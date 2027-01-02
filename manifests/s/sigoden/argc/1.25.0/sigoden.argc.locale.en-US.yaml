@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: sigoden.argc
+PackageVersion: 1.25.0
+PackageLocale: en-US
+Publisher: sigoden
+PublisherUrl: https://github.com/sigoden
+PublisherSupportUrl: https://github.com/sigoden/argc/issues
+PackageName: argc
+PackageUrl: https://github.com/sigoden/argc
+License: MIT OR Apache-2.0
+LicenseUrl: https://github.com/sigoden/argc/blob/main/LICENSE-MIT
+Copyright: Copyright (c) sigoden
+CopyrightUrl: https://github.com/sigoden/argc/blob/main/LICENSE-MIT
+ShortDescription: A handy way to handle bash cli parameters and a bash-based command runner
+Description: argc is a command-line framework and runner for bash scripts. It allows you to write modular bash scripts with full argument parsing, subcommands, and flags declared in comments.
+Moniker: argc
+Tags:
+- bash
+- cli
+- command-line
+- parser
+- runner
+- rust
+ReleaseNotes: |-
+  - feat: resolve script shims on Windows (#405)
+  - feat: support more flexible dotenv files (#406)
+  - feat: support external subcommand execution and completion (#407)
+  - fix: resolve dotenv panic, wrong error message, false-positive value … (#408)
+  - feat: prefix bind-env autoname env var with command name (#409)
+  - feat: support space-separated tool list in @meta require-tools (#410)
+  - feat: redesign --argc-create args (#412)
+  - feat: compgen fallback comp file with dot prefix (#414)
+  - fix(matcher): respect explicit options before subcommand with bind-env (#417)
+  - feat: remove xonsh, tcsh, and elvish completion support (#423)
+  - fix(compgen): correct shell word escaping across shells (#424)
+  - feat: remove --argc-run command (#426)
+  - feat: support `--` to skip arg parsing for internal param fn (#427)
+  - fix(build): keep the full value of --option=a=b in built scripts (#428)
+  - fix: avoid eval when loading dotenv values (#430)
+  - fix(completions): fix nushell completer erasing typed argument (#432)
+  - feat: create cmd shim for argc scripts on Windows (#433)
+  - fix(completions): erase existing fish completions before registering (#439)
+  - feat: support output path for --argc-export (#442)
+  - fix(eval): escape repeated prefixed option values (#445)
+  - fix(matcher): reject empty keys for prefixed options (#446)
+  - feat(matcher): strip descriptions from choice fn output (#447)
+  - fix(matcher): expand env vars in dotenv paths (#448)
+  - fix(compgen): preserve literal backslashes in zsh values (#450)
+  - feat: support multiple names for flags and options (#451)
+  - fix(parser): end parameter names at two or more whitespace (#452)
+  - fix(msys): preserve raw args under Git Bash on Windows (#453)
+  - fix(build): treat explicitly empty values as provided (#455)
+ReleaseNotesUrl: https://github.com/sigoden/argc/releases/tag/v1.25.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
