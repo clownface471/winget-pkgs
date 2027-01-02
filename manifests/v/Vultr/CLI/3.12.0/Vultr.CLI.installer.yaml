@@ -1,0 +1,20 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.28.0.schema.json
+
+PackageIdentifier: Vultr.CLI
+PackageVersion: 3.12.0
+InstallerType: zip
+NestedInstallerType: portable
+NestedInstallerFiles:
+- RelativeFilePath: vultr-cli.exe
+  PortableCommandAlias: vultr-cli
+UpgradeBehavior: install
+ReleaseDate: 2026-12-01
+Installers:
+- Architecture: x64
+  InstallerUrl: https://github.com/vultr/vultr-cli/releases/download/v3.12.0/vultr-cli_v3.12.0_windows_amd64.zip
+  InstallerSha256: 72147E9BADA45526E7FF3A66130FA1BF0C344D8DDBD03A4E3E36591BC933BDCB
+- Architecture: arm64
+  InstallerUrl: https://github.com/vultr/vultr-cli/releases/download/v3.12.0/vultr-cli_v3.12.0_windows_arm64.zip
+  InstallerSha256: AFBEAD78A0A1F6AAA04165A60F05CA003B174D5E3CB86B9622696CBCF115CD2E
+ManifestType: installer
+ManifestVersion: 1.28.0

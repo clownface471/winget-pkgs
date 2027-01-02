@@ -1,0 +1,41 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Vultr.CLI
+PackageVersion: 3.12.0
+PackageLocale: en-US
+Publisher: Vultr
+PublisherUrl: https://github.com/vultr
+PublisherSupportUrl: https://github.com/vultr/vultr-cli/issues
+Author: Vultr
+PackageName: vultr-cli
+PackageUrl: https://github.com/vultr/vultr-cli
+License: Apache-2.0
+LicenseUrl: https://github.com/vultr/vultr-cli/blob/master/LICENSE
+Copyright: Copyright © 2024 Vultr
+CopyrightUrl: https://github.com/vultr/vultr-cli/blob/master/NOTICE
+ShortDescription: Official command line tool for Vultr services
+Moniker: vultr-cli
+Tags:
+- cli
+- cloud
+- cobra
+- vultr
+- vultr-cli
+ReleaseNotes: |-
+  - Add VPN command example to README (#624)
+  - Add VPN commands (#623)
+  - Add bare metal PXE flags/commands (#612)
+  - Add bare metal power status CLI display (#613)
+  - Add database services command (#611)
+  - Add instance & bare metal VPC commands (#621)
+  - Add k8s node pool taints and labels commands (#617)
+  - Add k8s nodes private ip to node pool displays (#614)
+  - Add kubernetes apps commands (#616)
+  - Add kubernetes vpc only node pool option (#607)
+  - Add pagination flags to container reg repos list (#619)
+  - Add vpc list-attachments command (#602)
+  - Correct instance VPC at/dettach help text (#618)
+  - Make reserved-ip delete instead of detach (#603)
+ReleaseNotesUrl: https://github.com/vultr/vultr-cli/releases/tag/v3.12.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
