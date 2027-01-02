@@ -11,6 +11,7 @@ PackageName: Quba
 PackageUrl: https://github.com/ZUGFeRD/quba-viewer
 License: Apache-2.0
 LicenseUrl: https://github.com/ZUGFeRD/quba-viewer/blob/HEAD/LICENSE.txt
+Copyright: Copyright 2024-2025 Andreas Rudolph, OpenIndex; Copyright 2025-2026 Mustangproject contributors
 CopyrightUrl: https://github.com/ZUGFeRD/quba-viewer/blob/master/NOTICE
 ShortDescription: Quba is a viewer for electronic invoices
 Description: Quba-Viewer is a cross platform open source application to display structured (i.e., XML) and hybrid (Factur-X/ZUGFeRD PDF) electronic invoices.
@@ -24,6 +25,18 @@ Tags:
 - xrechnung
 - xrechnung-viewer
 - xslt
+ReleaseNotes: |-
+  New features
+  - #177 new ZUGFeRD-Extended visualization
+  - #174 Add MSI installer for Windows
+  - #192 Regression in Quba 2.0.0: File passed as command line argument is ignored
+  Fixes
+  - #172 visualization is always german
+  - #173 Make it possible to set it as default on win
+  - #162 Slow performance when opening big file
+  - #116 Be able to Export XRechnung visualization as PDF
+  - #146 2.0: "Visualisation"
+  - #43 be able to slide pdf/xml divider
 ReleaseNotesUrl: https://github.com/ZUGFeRD/quba-viewer/releases/tag/v2.1.0
 ManifestType: defaultLocale
 ManifestVersion: 1.28.0

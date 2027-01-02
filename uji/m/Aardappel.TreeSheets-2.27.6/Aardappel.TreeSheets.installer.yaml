@@ -1,0 +1,17 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.28.0.schema.json
+
+PackageIdentifier: Aardappel.TreeSheets
+PackageVersion: 2.27.6
+InstallerType: inno
+Scope: user
+UpgradeBehavior: install
+ReleaseDate: 2026-12-27
+Installers:
+- Architecture: x64
+  InstallerUrl: https://github.com/aardappel/treesheets/releases/download/v2.27.6/TreeSheets-2.27.6-winx64.exe
+  InstallerSha256: AC76886948505101D302FEB03BB2944ED0313F83B23ABF562CF838EAC214F7CF
+- Architecture: arm64
+  InstallerUrl: https://github.com/aardappel/treesheets/releases/download/v2.27.6/TreeSheets-2.27.6-winarm64.exe
+  InstallerSha256: 25C40002C708A3A67AC28F683B8E03310AB84892CCF63CBB1337C8BA63C8585E
+ManifestType: installer
+ManifestVersion: 1.28.0

@@ -1,0 +1,26 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.28.0.schema.json
+
+PackageIdentifier: AdilHanney.Saber
+PackageVersion: 1.38.0
+InstallerLocale: en-US
+InstallerType: inno
+Scope: machine
+UpgradeBehavior: install
+FileExtensions:
+- sba
+- sbn
+- sbn2
+Dependencies:
+  PackageDependencies:
+  - PackageIdentifier: Microsoft.VCRedist.2015+.x64
+ProductCode: '{09E0041D-63C3-46DA-8BAE-7C2A9B4B8007}_is1'
+ReleaseDate: 2026-11-21
+ElevationRequirement: elevatesSelf
+InstallationMetadata:
+  DefaultInstallLocation: '%ProgramFiles%\Saber'
+Installers:
+- Architecture: x64
+  InstallerUrl: https://github.com/saber-notes/saber/releases/download/v1.38.0/SaberInstaller_v1.38.0.exe
+  InstallerSha256: D15000D040F585C967821DEAEA4701879923EDAE191BD0A9A8E6A18ED753492A
+ManifestType: installer
+ManifestVersion: 1.28.0

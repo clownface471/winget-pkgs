@@ -1,0 +1,39 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: AdilHanney.Saber
+PackageVersion: 1.38.0
+PackageLocale: en-US
+Publisher: Adil Hanney
+PublisherUrl: https://github.com/saber-notes
+PublisherSupportUrl: https://github.com/saber-notes/saber/issues
+PrivacyUrl: https://github.com/saber-notes/saber/blob/main/privacy_policy.md
+Author: Adil Hanney
+PackageName: Saber
+PackageUrl: https://saber.adil.hanney.org/
+License: GPL-3.0
+LicenseUrl: https://github.com/saber-notes/saber/blob/main/LICENSE.md
+ShortDescription: The notes app built for handwriting
+Description: Saber is an open-source notes app built for handwriting. It can invert notes, images and PDFs in dark mode, organize notes in nested folders, and sync them between devices. Notes are protected with a dual-password system and can be stored on the official Saber server, another server, or a self-hosted one.
+Moniker: saber
+Tags:
+- handwriting
+- handwritten-notes
+- note-taking
+- notes
+- notes-app
+- pdf
+- stylus
+ReleaseNotes: |-
+  - A PDF import is grouped into one atomic history item, rather than one per page, letting you undo the import with one click.
+  - Improved sizing of imported PDFs of differing aspect ratios, particularly landscape ones.
+  - Slightly improved scrolling performance.
+  - Fixed pages imported from a PDF not registering changes from the typed text tool.
+  - Removed an unused WebKit dependency from the Linux/Windows builds.
+  - Updated to Flutter 3.50
+  - Translations: updated Korean and Chinese (Traditional Han script)
+ReleaseNotesUrl: https://github.com/saber-notes/saber/releases/tag/v1.38.0
+Documentations:
+- DocumentLabel: Wiki
+  DocumentUrl: https://github.com/saber-notes/saber/wiki
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

@@ -1,0 +1,38 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Aardappel.TreeSheets
+PackageVersion: 2.27.6
+PackageLocale: en-US
+Publisher: Wouter van Oortmerssen
+PublisherUrl: https://strlen.com/
+PublisherSupportUrl: https://github.com/aardappel/treesheets/issues
+PrivacyUrl: https://github.com/aardappel/treesheets/blob/master/PRIVACY.md
+Author: Wouter van Oortmerssen
+PackageName: TreeSheets
+PackageUrl: https://strlen.com/treesheets/
+License: Zlib
+LicenseUrl: https://github.com/aardappel/treesheets/blob/master/ZLIB_LICENSE.txt
+Copyright: Copyright (c) 2008 Wouter van Oortmerssen
+CopyrightUrl: https://github.com/aardappel/treesheets/blob/master/ZLIB_LICENSE.txt
+ShortDescription: A free-form data organizer that replaces outliners, mind maps and spreadsheets
+Description: TreeSheets is a hierarchical spreadsheet that replaces spreadsheets, mind mappers, outliners, PIMs, text editors and small databases. It is suitable for any kind of data organization, such as todo lists, calendars, project management, brainstorming, organizing ideas, planning, requirements gathering and presentation of information.
+Moniker: treesheets
+Tags:
+- brainstorming
+- mind-map
+- note-taking
+- organizer
+- outliner
+- pim
+- productivity
+- project-management
+- spreadsheet
+- todo
+ReleaseNotes: |-
+  - Show the menus with their keys to change key bindings
+ReleaseNotesUrl: https://github.com/aardappel/treesheets/releases/tag/v2.27.6
+Documentations:
+- DocumentLabel: Wiki
+  DocumentUrl: https://github.com/aardappel/treesheets/wiki
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

@@ -28,17 +28,6 @@ function Wg($name, $limit, $argv) {
   Get-Process | Where-Object MainWindowTitle | Select-Object Name, Id, MainWindowTitle | Format-Table -Auto | Out-File "$out\$name-hang.txt" -Append
   $p.Kill($true); return 'timeout'
 }
-# Runs the already hashed and scanned installer directly with its silent switch.
-function Direct {
-  $type = [regex]::Match($inst, '(?m)^InstallerType: (\w+)').Groups[1].Value
-  $p = switch ($type) {
-    'nullsoft' { Start-Process $exe '/S' -PassThru }
-    'inno' { Start-Process $exe '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP-' -PassThru }
-    'wix' { Start-Process msiexec "/i `"$exe`" /qn /norestart" -PassThru }
-  }
-  $null = $p.Handle
-  if ($p.WaitForExit(300000)) { $p.ExitCode } else { Shot direct-hang; $p.Kill($true); 'timeout' }
-}
 function Links { Get-ChildItem "$env:APPDATA\Microsoft\Windows\Start Menu", "$env:ProgramData\Microsoft\Windows\Start Menu", "$env:USERPROFILE\Desktop", "$env:PUBLIC\Desktop" -Recurse -Filter *.lnk -EA SilentlyContinue | ForEach-Object FullName }
 try {
   # Copies of the branch's manifest files; compared by blob hash after the run.
@@ -48,8 +37,12 @@ try {
   }
   Get-ChildItem $man | ForEach-Object Name
   $inst = Get-Content (Get-Item "$man\*.installer.yaml") -Raw
-  $url = [regex]::Match($inst, 'InstallerUrl: (\S+)').Groups[1].Value
-  $sha = [regex]::Match($inst, 'InstallerSha256: (\S+)').Groups[1].Value
+  $arch = if ((Get-CimInstance Win32_Processor | Select-Object -First 1).Architecture -eq 12) { 'arm64' } else { 'x64' }
+  $block = @($inst -split '(?m)^- Architecture: ' | Where-Object { $_ -match "^$arch\b" })[0]
+  $portable = $inst -match '(?m)^(Nested)?InstallerType: portable'
+  $r.arch = $arch; $r.portable = $portable
+  $url = [regex]::Match($block, 'InstallerUrl: (\S+)').Groups[1].Value
+  $sha = [regex]::Match($block, 'InstallerSha256: (\S+)').Groups[1].Value
 
   # Schema 1.28 needs a 1.28+ client.
   $v = try { winget --version } catch { '' }
@@ -78,15 +71,39 @@ try {
 
   $a0 = Arp; $l0 = Links
   $sw = [Diagnostics.Stopwatch]::StartNew()
-  $x = Wg install 90 "install --manifest $man --accept-package-agreements --accept-source-agreements --disable-interactivity"
+  $x = Wg install 150 "install --manifest $man --accept-package-agreements --accept-source-agreements --disable-interactivity"
   $r.install = @{ exit = $x; seconds = [int]$sw.Elapsed.TotalSeconds }
   Get-Content "$out\install.txt" | Where-Object { $_ -match '[a-z]{3}' } | Out-Host
-  if ($x -eq 'timeout') { Stop-Process -Name CHXSmartScreen -Force -EA SilentlyContinue; $r.directInstall = Direct }
-  $new = @(Arp | Where-Object { $_.ProductCode -notin $a0.ProductCode }); $r.arp = $new
+  if ($x -eq 'timeout') {
+    # A blocked install stays blocked: SmartScreen is not dismissed or worked around.
+    $r.smartScreen = [bool](Get-Process CHXSmartScreen, smartscreen -EA SilentlyContinue)
+    throw 'HOLD: winget install did not finish'
+  }
+  $new = @(Arp | Where-Object { $_.ProductCode -notin $a0.ProductCode -and $_.DisplayName -notmatch 'Visual C\+\+' }); $r.arp = $new
   $nl = @(Links | Where-Object { $_ -notin $l0 }); $sh = New-Object -ComObject WScript.Shell
   $r.links = @($nl | ForEach-Object { @{ link = $_; target = $sh.CreateShortcut($_).TargetPath } })
   if (-not $new) { throw 'no new entry in the Windows app list' }
 
+  if ($portable) {
+    $env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + [Environment]::GetEnvironmentVariable('Path', 'User')
+    $alias = [regex]::Match($inst, '(?m)(?:PortableCommandAlias: |^Commands:\r?\n- )(\S+)').Groups[1].Value
+    $app = (Get-Command $alias).Source; $r.app = $app
+    switch ($alias) {
+      'jira' { $t = jira version 2>&1 | Out-String; $r.openOk = $LASTEXITCODE -eq 0 -and $t -match '1\.8\.0' }
+      'bombardier' {
+        $web = Start-Process python '-m http.server 8099 --bind 127.0.0.1' -PassThru -WorkingDirectory $man; Start-Sleep 4
+        $t = bombardier -c 5 -n 200 --print result http://127.0.0.1:8099/ 2>&1 | Out-String; $r.openOk = $LASTEXITCODE -eq 0 -and $t -match '2xx - 200'
+        $web.Kill($true)
+      }
+      'atac' {
+        $t = atac --version 2>&1 | Out-String; $null = mkdir "$env:RUNNER_TEMP\atac"
+        $p = Start-Process $app "--directory $env:RUNNER_TEMP\atac" -PassThru; Start-Sleep 30
+        $r.open = @{ startedStillRunning = -not $p.HasExited }; $r.openOk = -not $p.HasExited -and $t -match '0\.24\.0'
+        Shot open; if (-not $p.HasExited) { $p.Kill($true) }; Start-Sleep 2
+      }
+    }
+    $r.output = $t
+  } else {
   $app = @($r.links.target | Where-Object { $_ -like '*.exe' -and $_ -notmatch 'unins|\\msiexec|\\Installer\\' }) | Select-Object -First 1
   if (-not $app) { $app = @($new | ForEach-Object { ($_.DisplayIcon -replace ',\d+$').Trim('"') } | Where-Object { $_ -like '*.exe' -and $_ -notmatch 'unins' -and (Test-Path $_) }) | Select-Object -First 1 }
   $r.app = $app
@@ -104,6 +121,7 @@ try {
   Shot open
   $r.crashes = @(Get-WinEvent -FilterHashtable @{ LogName = 'Application'; ProviderName = 'Application Error'; StartTime = (Get-Date).AddMinutes(-3) } -EA SilentlyContinue | ForEach-Object { ($_.Message -split "`n")[0] })
   $alive | Stop-Process -Force -EA SilentlyContinue; Start-Sleep 3
+  }
 
   $r.uninstall = @{ exit = Wg uninstall 120 "uninstall --manifest $man --silent --accept-source-agreements --disable-interactivity" }
   function Left { @(Arp | Where-Object { $_.ProductCode -in $new.ProductCode }) }
@@ -130,7 +148,6 @@ try {
     $u = [ordered]@{ old = $env:OLD; oldExit = $x; before = @(Arp | Where-Object { $_.ProductCode -notin $a0.ProductCode }) }
     Get-Process | Where-Object { $_.Path -and $_.Path -match 'pomotroid|quba|authpass' } | Stop-Process -Force
     $u.exit = Wg upgrade 120 "upgrade --manifest $man --silent --accept-package-agreements --accept-source-agreements --disable-interactivity"
-    if ($u.exit -eq 'timeout') { Stop-Process -Name CHXSmartScreen -Force -EA SilentlyContinue; $u.direct = Direct }
     $u.after = @(Arp | Where-Object { $_.ProductCode -notin $a0.ProductCode }); $r.upgrade = $u
   }
 } catch { $r.error = "$_" }
