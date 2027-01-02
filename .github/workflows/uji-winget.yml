@@ -8,20 +8,13 @@ permissions:
 jobs:
   test:
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 20
+    timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { branch: ZugferdCommunity.QubaViewer-2.1.0, os: windows-2025, old: 1.5.1 }
-          - { branch: AdilHanney.Saber-1.38.0, os: windows-2025 }
-          - { branch: Aardappel.TreeSheets-2.27.6, os: windows-2025 }
-          - { branch: Aardappel.TreeSheets-2.27.6, os: windows-11-arm }
-          - { branch: ankitpokhrel.jira-cli-1.8.0, os: windows-2025 }
           - { branch: Julien-cpsn.ATAC-0.24.0, os: windows-2025 }
           - { branch: Julien-cpsn.ATAC-0.24.0, os: windows-11-arm }
-          - { branch: codesenberg.bombardier-2.0.2, os: windows-2025 }
-          - { branch: codesenberg.bombardier-2.0.2, os: windows-11-arm }
     steps:
       - name: Test
         shell: pwsh

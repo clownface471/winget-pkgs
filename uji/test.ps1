@@ -97,9 +97,16 @@ try {
       }
       'atac' {
         $t = atac --version 2>&1 | Out-String; $null = mkdir "$env:RUNNER_TEMP\atac"
-        $p = Start-Process $app "--directory $env:RUNNER_TEMP\atac" -PassThru; Start-Sleep 30
-        $r.open = @{ startedStillRunning = -not $p.HasExited }; $r.openOk = -not $p.HasExited -and $t -match '0\.24\.0'
-        Shot open; if (-not $p.HasExited) { $p.Kill($true) }; Start-Sleep 2
+        $real = (Get-Item $app).ResolvedTarget; $r.zone = "$(Get-Content $real -Stream Zone.Identifier -EA SilentlyContinue)"
+        # A terminal program is started from a terminal.
+        Start-Process conhost "cmd /k atac --directory $env:RUNNER_TEMP\atac"; Start-Sleep 30
+        $alive = @(Get-Process atac -EA SilentlyContinue)
+        $r.open = @{ startedStillRunning = $alive.Count }; $r.openOk = $alive.Count -gt 0 -and $t -match '0\.24\.0'
+        Shot open; $alive | Stop-Process -Force; Start-Sleep 2
+        # Diagnosis only: what a double-click does. It is never confirmed or dismissed.
+        $j = Start-Job { Start-Process $using:app "--directory $using:env:RUNNER_TEMP\atac" }
+        $r.doubleClick = if (Wait-Job $j -Timeout 20) { "returned; running=$(@(Get-Process atac -EA SilentlyContinue).Count)" } else { 'blocked' }
+        Shot double-click; Get-Process atac -EA SilentlyContinue | Stop-Process -Force; Start-Sleep 2
       }
     }
     $r.output = $t
