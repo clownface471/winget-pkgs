@@ -104,11 +104,16 @@ try {
   $alias = [regex]::Matches($inst, '(?m)(?:PortableCommandAlias: |^Commands:\r?\n- )(\S+)') | ForEach-Object { $_.Groups[1].Value } | Select-Object -Unique
   # Microsoft's validation starts the program without arguments.
   $r.noArguments = @(foreach ($a in $alias) { $q = Run "noargs-$a" 15 (Get-Command $a).Source ''; "${a}: exit $($q.exit)" })
+  $va = @{ 'Warrensbox.TerraformSwitcher' = 'tfswitch', '--version'; 'sigoden.argc' = 'argc', '--argc-version'; 'Boeing.config-file-validator' = 'cfv', 'version' }[$id]
+  if ($va) { $q = Run 'version' 15 (Get-Command $va[0]).Source $va[1]; $r.versionCommand = "$va`: exit $($q.exit), $($q.text)" }
   $r.uninstall = Wg uninstall 120 "uninstall --manifest $man --silent"
   Start-Sleep 2; $r.leftInList = @(Arp).Count; $r.exeGone = -not (Test-Path "$dir\*.exe") -and -not ($alias | Where-Object { Test-Path "$env:LOCALAPPDATA\Microsoft\WinGet\Links\$_.exe" })
 
   if ($env:OLD) {
-    $u = [ordered]@{ old = $env:OLD; oldExit = Wg old 180 "install --id $id --version $env:OLD --exact --source winget --accept-package-agreements" }
+    # The published old manifest is installed from a folder too: winget tracks portable packages per source.
+    $om = "$env:RUNNER_TEMP\old"; $null = mkdir $om; $base = "https://raw.githubusercontent.com/microsoft/winget-pkgs/master/manifests/$($id.Substring(0, 1).ToLower())/$($id -replace '\.', '/')/$env:OLD"
+    foreach ($f in "$id.yaml", "$id.installer.yaml", "$id.locale.en-US.yaml") { Retry { Invoke-WebRequest "$base/$f" -OutFile "$om/$f" } }
+    $u = [ordered]@{ old = $env:OLD; oldExit = Wg old 180 "install --manifest $om --accept-package-agreements" }
     $u.before = @(Arp); $u.exit = Wg upgrade 180 "upgrade --manifest $man --accept-package-agreements"
     $u.after = @(Arp); if ($u.exit -ne 0) { $u.text = Get-Content "$out\upgrade.txt" -Tail 4 }
     $u.use = Use-Tool 'upgraded'
